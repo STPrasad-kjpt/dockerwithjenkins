@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dockerwithjenkins-deployment
+  
+spec:
+  replicas: 3 # Number of pod copies to run
+  selector:
+    matchLabels:
+      app: dockerwithjenkins # Must match the labels in the pod template below
+  template:
+    metadata:
+      labels:
+        app: dockerwithjenkins
+    spec:
+      containers:
+      - name: dockerwithjenkins
+        image: thirukjpt/test # The Docker image to run
+        ports:
+        - containerPort: 8080 # The port the container listens on
+
+---
+
+# 2. Service: Exposes the Deployment as a network service
+apiVersion: v1
+kind: Service
+metadata:
+  name: dockerwithjenkins-service
+spec:
+  selector:
+    app: dockerwithjenkins # Routes traffic to pods with this label
+  ports:
+    - protocol: TCP
+      port: 8080          # Port exposed by the service
+      targetPort: 8080    # Port on the pod to forward traffic to
+  type: NodePort      # Internal-only IP (default). Use NodePort for external access
